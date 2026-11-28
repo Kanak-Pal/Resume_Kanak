@@ -10,13 +10,7 @@ An interactive, responsive personal portfolio and resume website with a deep-oce
 - Full resume dialog with print / Save as PDF
 - Mobile-friendly layout and reduced-motion-friendly browser behavior
 
-## Publish on GitHub Pages
-1. Download and extract this folder.
-2. Open your repository: https://github.com/Kanak-Pal/Resume_Kanak
-3. Upload **all four files** (`index.html`, `styles.css`, `script.js`, `README.md`) directly into the repository root (not inside another folder).
-4. Commit the changes to the `main` branch.
-5. In **Settings → Pages**, choose **Deploy from a branch**, select `main` and `/(root)`, then Save.
-6. Your site should appear at: https://kanak-pal.github.io/Resume_Kanak/
+
 
 The resume content is also available through the **Resume** button on the website. Choose **Print / Save as PDF** to export it.
 
