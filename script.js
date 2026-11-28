@@ -1,37 +1,282 @@
-const progress = document.getElementById('scrollProgress');
-const nav = document.getElementById('navLinks');
-const menuToggle = document.getElementById('menuToggle');
-function updateProgress(){const max=document.documentElement.scrollHeight-window.innerHeight;progress.style.width=`${max>0?(window.scrollY/max)*100:0}%`;}
-window.addEventListener('scroll',updateProgress,{passive:true});updateProgress();
-menuToggle.addEventListener('click',()=>{const open=nav.classList.toggle('open');menuToggle.setAttribute('aria-expanded',String(open));menuToggle.textContent=open?'×':'☰';});
-nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{nav.classList.remove('open');menuToggle.setAttribute('aria-expanded','false');menuToggle.textContent='☰';}));
-const observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');observer.unobserve(e.target);}}),{threshold:.12});
-document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
-document.getElementById('year').textContent=new Date().getFullYear();
 
-// Full resume: opens in an accessible dialog and prints cleanly to PDF.
-const resumeDialog=document.getElementById('resumeDialog');
-function openResume(){resumeDialog.showModal();}
-document.getElementById('openResume').addEventListener('click',openResume);
-document.getElementById('openResumeHero').addEventListener('click',openResume);
-document.getElementById('closeResume').addEventListener('click',()=>resumeDialog.close());
-document.getElementById('closeResumeBottom').addEventListener('click',()=>resumeDialog.close());
-document.getElementById('printResume').addEventListener('click',()=>window.print());
+/* ==========================================
+   OCEAN OF IDEAS — INTERACTION UPGRADE
+========================================== */
 
-// Live project filters.
-document.querySelectorAll('.filter-btn').forEach(btn=>btn.addEventListener('click',()=>{
-  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.toggle('active',b===btn));
-  document.querySelectorAll('.project-card').forEach(card=>card.classList.toggle('is-hidden',btn.dataset.filter!=='all'&&card.dataset.category!==btn.dataset.filter));
-}));
+const $ = (selector, parent = document) =>
+  parent.querySelector(selector);
 
-// Project detail pop-ups.
-const projectDialog=document.getElementById('projectDialog');
-const detail=document.getElementById('projectDetail');
-const projects={
- cnn:{title:'Breast Ultrasound Image Classifier',type:'Computer vision · Healthcare AI',body:'A deep-learning project using the Breast Ultrasound Images (BUSI) dataset to classify ultrasound images as benign or malignant. The workflow includes dataset preparation, image preprocessing, transfer learning with EfficientNetB0, fine-tuning and evaluation.',skills:['Python','TensorFlow','CNN','EfficientNetB0','BUSI dataset'],extra:'The project explores how computer vision can support research into medical-image analysis. Model predictions are experimental and are not a substitute for clinical diagnosis.',link:'https://github.com/Kanak-Pal/breast-cancer-cnn',linkText:'Explore the code on GitHub ↗'},
- flood:{title:'Flash-Flood Early Detection',type:'Smart India Hackathon 2026 · Team project',body:'A team innovation concept that combines environmental sensor inputs with an application to estimate flood risk across different lead times and communicate warnings to vulnerable communities through alerts.',skills:['IoT concept','Risk prediction','Community alerts','Problem solving'],extra:'Recognition: shortlisted in the top 100 at Smart India Hackathon 2026. The project received a ₹10,000 support grant from CRIEYA, MIT-ADT.',link:'',linkText:''},
- healmate:{title:'HealMate',type:'Generative AI · Healthcare application concept',body:'An AI-assisted healthcare application concept developed with Gemini 3 Pro. The idea explores how conversational AI can help people navigate health information through a more approachable interface.',skills:['Gemini 3 Pro','Generative AI','Healthcare product thinking'],extra:'A concept-stage project focused on exploring responsible and accessible AI-assisted experiences.',link:'',linkText:''}
+const $$ = (selector, parent = document) =>
+  [...parent.querySelectorAll(selector)];
+
+/* Scroll progress */
+const progress = $("#scrollProgress");
+
+function updateProgress() {
+  const maxScroll =
+    document.documentElement.scrollHeight - window.innerHeight;
+
+  if (progress) {
+    const percentage = maxScroll > 0
+      ? (window.scrollY / maxScroll) * 100
+      : 0;
+
+    progress.style.width = `${percentage}%`;
+  }
+
+  backToTop?.classList.toggle("show", window.scrollY > 500);
+}
+
+let backToTop = null;
+
+window.addEventListener("scroll", updateProgress, { passive: true });
+
+/* Mobile navigation */
+const nav = $("#navLinks");
+const menuToggle = $("#menuToggle");
+
+if (nav && menuToggle) {
+  menuToggle.addEventListener("click", () => {
+    const isOpen = nav.classList.toggle("open");
+
+    menuToggle.setAttribute("aria-expanded", String(isOpen));
+    menuToggle.setAttribute(
+      "aria-label",
+      isOpen ? "Close navigation" : "Open navigation"
+    );
+    menuToggle.textContent = isOpen ? "×" : "☰";
+  });
+
+  $$("a, button", nav).forEach(item => {
+    item.addEventListener("click", () => {
+      nav.classList.remove("open");
+      menuToggle.setAttribute("aria-expanded", "false");
+      menuToggle.setAttribute("aria-label", "Open navigation");
+      menuToggle.textContent = "☰";
+    });
+  });
+}
+
+/* Reveal sections as they enter the screen */
+const revealElements = $$(".reveal");
+
+if ("IntersectionObserver" in window) {
+  const revealObserver = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add("visible");
+        revealObserver.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12 });
+
+  revealElements.forEach(element => revealObserver.observe(element));
+} else {
+  revealElements.forEach(element => element.classList.add("visible"));
+}
+
+/* Current year */
+const year = $("#year");
+
+if (year) {
+  year.textContent = new Date().getFullYear();
+}
+
+/* Floating back-to-top button */
+backToTop = document.createElement("button");
+backToTop.className = "back-to-top";
+backToTop.type = "button";
+backToTop.setAttribute("aria-label", "Back to top");
+backToTop.innerHTML = "↑";
+document.body.appendChild(backToTop);
+
+backToTop.addEventListener("click", () => {
+  window.scrollTo({ top: 0, behavior: "smooth" });
+});
+
+updateProgress();
+
+/* Active navigation link based on visible section */
+const sectionLinks = $$('nav a[href^="#"]');
+const pageSections = sectionLinks
+  .map(link => $(link.getAttribute("href")))
+  .filter(Boolean);
+
+if ("IntersectionObserver" in window) {
+  const navObserver = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        sectionLinks.forEach(link => {
+          const active =
+            link.getAttribute("href") === `#${entry.target.id}`;
+
+          if (active) {
+            link.setAttribute("aria-current", "location");
+          } else {
+            link.removeAttribute("aria-current");
+          }
+        });
+      }
+    });
+  }, { rootMargin: "-35% 0px -55% 0px" });
+
+  pageSections.forEach(section => navObserver.observe(section));
+}
+
+/* Resume dialog */
+const resumeDialog = $("#resumeDialog");
+
+function openResume() {
+  if (resumeDialog && !resumeDialog.open) {
+    resumeDialog.showModal();
+  }
+}
+
+$("#openResume")?.addEventListener("click", openResume);
+$("#openResumeHero")?.addEventListener("click", openResume);
+
+$("#closeResume")?.addEventListener("click", () => {
+  resumeDialog?.close();
+});
+
+$("#closeResumeBottom")?.addEventListener("click", () => {
+  resumeDialog?.close();
+});
+
+$("#printResume")?.addEventListener("click", () => {
+  window.print();
+});
+
+/* Project filters */
+const filterButtons = $$(".filter-btn");
+const projectCards = $$(".project-card");
+
+filterButtons.forEach(button => {
+  button.addEventListener("click", () => {
+    const filter = button.dataset.filter;
+
+    filterButtons.forEach(item => {
+      const active = item === button;
+      item.classList.toggle("active", active);
+      item.setAttribute("aria-pressed", String(active));
+    });
+
+    projectCards.forEach(card => {
+      const shouldShow =
+        filter === "all" || card.dataset.category === filter;
+
+      card.classList.toggle("is-hidden", !shouldShow);
+    });
+  });
+});
+
+/* Project detail content */
+const projects = {
+  cnn: {
+    title: "Breast Ultrasound Image Classifier",
+    type: "Computer vision · Healthcare AI",
+    body: "A deep-learning project using the Breast Ultrasound Images (BUSI) dataset to classify ultrasound images as benign or malignant. The workflow includes dataset preparation, image preprocessing, transfer learning with EfficientNetB0, fine-tuning and evaluation.",
+    skills: [
+      "Python", "TensorFlow", "CNN",
+      "EfficientNetB0", "BUSI dataset"
+    ],
+    extra: "The project explores how computer vision can support research into medical-image analysis. Model predictions are experimental and are not a substitute for clinical diagnosis.",
+    link: "https://github.com/Kanak-Pal/breast-cancer-cnn",
+    linkText: "Explore the code on GitHub ↗"
+  },
+
+  flood: {
+    title: "Flash-Flood Early Detection",
+    type: "Smart India Hackathon 2026 · Team project",
+    body: "A team innovation concept combining environmental sensor inputs with an application to estimate flood risk across different lead times and communicate warnings to vulnerable communities.",
+    skills: [
+      "IoT concept", "Risk prediction",
+      "Community alerts", "Problem solving"
+    ],
+    extra: "Recognition: shortlisted in the top 100 at Smart India Hackathon 2026. The project received a ₹10,000 support grant from CRIEYA, MIT-ADT."
+  },
+
+  healmate: {
+    title: "HealMate",
+    type: "Generative AI · Healthcare application concept",
+    body: "An AI-assisted healthcare application concept developed with Gemini 3 Pro. The idea explores how conversational AI can help people navigate health information through a more approachable interface.",
+    skills: [
+      "Gemini 3 Pro", "Generative AI",
+      "Healthcare product thinking"
+    ],
+    extra: "A concept-stage project focused on exploring responsible and accessible AI-assisted experiences."
+  }
 };
-document.querySelectorAll('.project-more').forEach(btn=>btn.addEventListener('click',()=>{const p=projects[btn.dataset.project];detail.innerHTML=`<p class="resume-overline">${p.type}</p><h2>${p.title}</h2><p>${p.body}</p><h3>Tools & themes</h3><div class="chips">${p.skills.map(x=>`<span>${x}</span>`).join('')}</div><p>${p.extra}</p>${p.link?`<p><a href="${p.link}" target="_blank" rel="noreferrer">${p.linkText}</a></p>`:''}`;projectDialog.showModal();}));
-document.getElementById('closeProject').addEventListener('click',()=>projectDialog.close());
-[resumeDialog,projectDialog].forEach(d=>d.addEventListener('click',e=>{if(e.target===d)d.close();}));
+
+/* Build project detail content safely */
+const projectDialog = $("#projectDialog");
+const detail = $("#projectDetail");
+
+function addTextElement(parent, tag, content, className = "") {
+  const element = document.createElement(tag);
+  element.textContent = content;
+
+  if (className) element.className = className;
+
+  parent.appendChild(element);
+  return element;
+}
+
+$$(".project-more").forEach(button => {
+  button.addEventListener("click", () => {
+    const project = projects[button.dataset.project];
+
+    if (!project || !detail || !projectDialog) return;
+
+    detail.replaceChildren();
+
+    addTextElement(detail, "p", project.type, "resume-overline");
+    addTextElement(detail, "h2", project.title);
+    addTextElement(detail, "p", project.body);
+    addTextElement(detail, "h3", "Tools & themes");
+
+    const chips = document.createElement("div");
+    chips.className = "chips";
+
+    project.skills.forEach(skill => {
+      addTextElement(chips, "span", skill);
+    });
+
+    detail.appendChild(chips);
+    addTextElement(detail, "p", project.extra);
+
+    if (project.link) {
+      const paragraph = document.createElement("p");
+      const link = document.createElement("a");
+
+      link.href = project.link;
+      link.target = "_blank";
+      link.rel = "noreferrer";
+      link.textContent = project.linkText;
+
+      paragraph.appendChild(link);
+      detail.appendChild(paragraph);
+    }
+
+    if (!projectDialog.open) {
+      projectDialog.showModal();
+    }
+  });
+});
+
+$("#closeProject")?.addEventListener("click", () => {
+  projectDialog?.close();
+});
+
+/* Click outside dialogs to close */
+[resumeDialog, projectDialog].forEach(dialog => {
+  if (!dialog) return;
+
+  dialog.addEventListener("click", event => {
+    if (event.target === dialog) {
+      dialog.close();
+    }
+  });
+});
+
+/* Escape key is handled natively by dialog elements */
