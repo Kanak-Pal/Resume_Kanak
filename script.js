@@ -1,6 +1,5 @@
-
 /* ==========================================
-   OCEAN OF IDEAS — INTERACTION UPGRADE
+   OCEAN OF IDEAS — INTERACTIONS
 ========================================== */
 
 const $ = (selector, parent = document) =>
@@ -11,6 +10,8 @@ const $$ = (selector, parent = document) =>
 
 /* Scroll progress */
 const progress = $("#scrollProgress");
+
+let backToTop = null;
 
 function updateProgress() {
   const maxScroll =
@@ -27,9 +28,9 @@ function updateProgress() {
   backToTop?.classList.toggle("show", window.scrollY > 500);
 }
 
-let backToTop = null;
-
-window.addEventListener("scroll", updateProgress, { passive: true });
+window.addEventListener("scroll", updateProgress, {
+  passive: true
+});
 
 /* Mobile navigation */
 const nav = $("#navLinks");
@@ -39,17 +40,23 @@ if (nav && menuToggle) {
   menuToggle.addEventListener("click", () => {
     const isOpen = nav.classList.toggle("open");
 
-    menuToggle.setAttribute("aria-expanded", String(isOpen));
+    menuToggle.setAttribute(
+      "aria-expanded",
+      String(isOpen)
+    );
+
     menuToggle.setAttribute(
       "aria-label",
       isOpen ? "Close navigation" : "Open navigation"
     );
+
     menuToggle.textContent = isOpen ? "×" : "☰";
   });
 
   $$("a, button", nav).forEach(item => {
     item.addEventListener("click", () => {
       nav.classList.remove("open");
+
       menuToggle.setAttribute("aria-expanded", "false");
       menuToggle.setAttribute("aria-label", "Open navigation");
       menuToggle.textContent = "☰";
@@ -68,11 +75,17 @@ if ("IntersectionObserver" in window) {
         revealObserver.unobserve(entry.target);
       }
     });
-  }, { threshold: 0.12 });
+  }, {
+    threshold: 0.12
+  });
 
-  revealElements.forEach(element => revealObserver.observe(element));
+  revealElements.forEach(element => {
+    revealObserver.observe(element);
+  });
 } else {
-  revealElements.forEach(element => element.classList.add("visible"));
+  revealElements.forEach(element => {
+    element.classList.add("visible");
+  });
 }
 
 /* Current year */
@@ -84,20 +97,26 @@ if (year) {
 
 /* Floating back-to-top button */
 backToTop = document.createElement("button");
+
 backToTop.className = "back-to-top";
 backToTop.type = "button";
 backToTop.setAttribute("aria-label", "Back to top");
 backToTop.innerHTML = "↑";
+
 document.body.appendChild(backToTop);
 
 backToTop.addEventListener("click", () => {
-  window.scrollTo({ top: 0, behavior: "smooth" });
+  window.scrollTo({
+    top: 0,
+    behavior: "smooth"
+  });
 });
 
 updateProgress();
 
 /* Active navigation link based on visible section */
 const sectionLinks = $$('nav a[href^="#"]');
+
 const pageSections = sectionLinks
   .map(link => $(link.getAttribute("href")))
   .filter(Boolean);
@@ -118,9 +137,13 @@ if ("IntersectionObserver" in window) {
         });
       }
     });
-  }, { rootMargin: "-35% 0px -55% 0px" });
+  }, {
+    rootMargin: "-35% 0px -55% 0px"
+  });
 
-  pageSections.forEach(section => navObserver.observe(section));
+  pageSections.forEach(section => {
+    navObserver.observe(section);
+  });
 }
 
 /* Resume dialog */
@@ -133,6 +156,7 @@ function openResume() {
 }
 
 $("#openResume")?.addEventListener("click", openResume);
+
 $("#openResumeHero")?.addEventListener("click", openResume);
 
 $("#closeResume")?.addEventListener("click", () => {
@@ -157,13 +181,15 @@ filterButtons.forEach(button => {
 
     filterButtons.forEach(item => {
       const active = item === button;
+
       item.classList.toggle("active", active);
       item.setAttribute("aria-pressed", String(active));
     });
 
     projectCards.forEach(card => {
       const shouldShow =
-        filter === "all" || card.dataset.category === filter;
+        filter === "all" ||
+        card.dataset.category === filter;
 
       card.classList.toggle("is-hidden", !shouldShow);
     });
@@ -174,36 +200,56 @@ filterButtons.forEach(button => {
 const projects = {
   cnn: {
     title: "Breast Ultrasound Image Classifier",
+
     type: "Computer vision · Healthcare AI",
+
     body: "A deep-learning project using the Breast Ultrasound Images (BUSI) dataset to classify ultrasound images as benign or malignant. The workflow includes dataset preparation, image preprocessing, transfer learning with EfficientNetB0, fine-tuning and evaluation.",
+
     skills: [
-      "Python", "TensorFlow", "CNN",
-      "EfficientNetB0", "BUSI dataset"
+      "Python",
+      "TensorFlow",
+      "CNN",
+      "EfficientNetB0",
+      "BUSI dataset"
     ],
+
     extra: "The project explores how computer vision can support research into medical-image analysis. Model predictions are experimental and are not a substitute for clinical diagnosis.",
+
     link: "https://github.com/Kanak-Pal/breast-cancer-cnn",
+
     linkText: "Explore the code on GitHub ↗"
   },
 
   flood: {
     title: "Flash-Flood Early Detection",
+
     type: "Smart India Hackathon 2026 · Team project",
+
     body: "A team innovation concept combining environmental sensor inputs with an application to estimate flood risk across different lead times and communicate warnings to vulnerable communities.",
+
     skills: [
-      "IoT concept", "Risk prediction",
-      "Community alerts", "Problem solving"
+      "IoT concept",
+      "Risk prediction",
+      "Community alerts",
+      "Problem solving"
     ],
+
     extra: "Recognition: shortlisted in the top 100 at Smart India Hackathon 2026. The project received a ₹10,000 support grant from CRIEYA, MIT-ADT."
   },
 
   healmate: {
     title: "HealMate",
+
     type: "Generative AI · Healthcare application concept",
+
     body: "An AI-assisted healthcare application concept developed with Gemini 3 Pro. The idea explores how conversational AI can help people navigate health information through a more approachable interface.",
+
     skills: [
-      "Gemini 3 Pro", "Generative AI",
+      "Gemini 3 Pro",
+      "Generative AI",
       "Healthcare product thinking"
     ],
+
     extra: "A concept-stage project focused on exploring responsible and accessible AI-assisted experiences."
   }
 };
@@ -214,23 +260,36 @@ const detail = $("#projectDetail");
 
 function addTextElement(parent, tag, content, className = "") {
   const element = document.createElement(tag);
+
   element.textContent = content;
 
-  if (className) element.className = className;
+  if (className) {
+    element.className = className;
+  }
 
   parent.appendChild(element);
+
   return element;
 }
 
+/* Open project detail dialogs */
 $$(".project-more").forEach(button => {
   button.addEventListener("click", () => {
     const project = projects[button.dataset.project];
 
-    if (!project || !detail || !projectDialog) return;
+    if (!project || !detail || !projectDialog) {
+      return;
+    }
 
     detail.replaceChildren();
 
-    addTextElement(detail, "p", project.type, "resume-overline");
+    addTextElement(
+      detail,
+      "p",
+      project.type,
+      "resume-overline"
+    );
+
     addTextElement(detail, "h2", project.title);
     addTextElement(detail, "p", project.body);
     addTextElement(detail, "h3", "Tools & themes");
@@ -243,6 +302,7 @@ $$(".project-more").forEach(button => {
     });
 
     detail.appendChild(chips);
+
     addTextElement(detail, "p", project.extra);
 
     if (project.link) {
@@ -264,13 +324,16 @@ $$(".project-more").forEach(button => {
   });
 });
 
+/* Close project dialog */
 $("#closeProject")?.addEventListener("click", () => {
   projectDialog?.close();
 });
 
 /* Click outside dialogs to close */
 [resumeDialog, projectDialog].forEach(dialog => {
-  if (!dialog) return;
+  if (!dialog) {
+    return;
+  }
 
   dialog.addEventListener("click", event => {
     if (event.target === dialog) {
