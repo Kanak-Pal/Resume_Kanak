@@ -1,7 +1,5 @@
-
 /* ==========================================
    OCEAN OF IDEAS — VISUAL UPGRADE
-   Paste at the END of styles.css
 ========================================== */
 
 :root {
@@ -23,7 +21,7 @@ body {
   background: #edf6f3;
 }
 
-/* More cinematic hero background */
+/* Cinematic hero background */
 .hero {
   background:
     radial-gradient(ellipse at 75% 42%, rgba(49, 159, 177, .28), transparent 34%),
@@ -48,24 +46,125 @@ body {
 }
 
 @keyframes oceanLight {
-  from { transform: translateX(-2%) translateY(0); opacity: .2; }
-  to { transform: translateX(2%) translateY(-1%); opacity: .5; }
+  from {
+    transform: translateX(-2%) translateY(0);
+    opacity: .2;
+  }
+  to {
+    transform: translateX(2%) translateY(-1%);
+    opacity: .5;
+  }
 }
 
-/* Whale gets a soft underwater glow */
+/* Whale body swimming motion */
 .whale {
+  transform-origin: center center;
+  animation: whaleSwim 7s ease-in-out infinite;
   filter:
-    drop-shadow(0 20px 35px rgba(0, 15, 28, .45))
-    drop-shadow(0 0 28px rgba(112, 222, 218, .16));
-  animation: whaleDrift 8s ease-in-out infinite;
+    drop-shadow(0 20px 28px rgba(0, 15, 30, .4))
+    drop-shadow(0 0 25px rgba(105, 225, 220, .3));
+  will-change: transform;
 }
 
-@keyframes whaleDrift {
-  0%, 100% { transform: translate3d(0, 0, 0) rotate(-1deg); }
-  50% { transform: translate3d(0, -19px, 0) rotate(1.2deg); }
+@keyframes whaleSwim {
+  0%, 100% {
+    transform: translateY(0) rotate(-1deg) scale(1);
+  }
+  25% {
+    transform: translateY(-12px) rotate(1deg) scale(1.01);
+  }
+  50% {
+    transform: translateY(-22px) rotate(0deg) scale(1.025);
+  }
+  75% {
+    transform: translateY(-10px) rotate(-1deg) scale(1.01);
+  }
 }
 
-/* More refined navigation */
+/* Whale tail movement */
+.whale-tail {
+  transform-box: view-box;
+  transform-origin: 565px 215px;
+  animation: tailSwim 1.8s ease-in-out infinite;
+}
+
+@keyframes tailSwim {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(-9deg);
+  }
+}
+
+/* Underwater bubbles */
+.bubble {
+  border: 1px solid rgba(177, 244, 239, .8);
+  background: radial-gradient(
+    circle at 30% 30%,
+    rgba(255, 255, 255, .35),
+    rgba(94, 210, 220, .06) 65%
+  );
+  box-shadow: 0 0 12px rgba(114, 226, 224, .16);
+  animation: bubbleRise 8s linear infinite;
+}
+
+.b1 { animation-duration: 7s; }
+.b2 { animation-duration: 10s; animation-delay: 1s; }
+.b3 { animation-duration: 8s; animation-delay: 3s; }
+.b4 { animation-duration: 11s; animation-delay: 2s; }
+
+@keyframes bubbleRise {
+  0% {
+    transform: translateY(35px) translateX(0) scale(.7);
+    opacity: 0;
+  }
+  20% {
+    opacity: .8;
+  }
+  50% {
+    transform: translateY(-55px) translateX(12px) scale(1);
+  }
+  100% {
+    transform: translateY(-150px) translateX(-8px) scale(.8);
+    opacity: 0;
+  }
+}
+
+/* Moving underwater light rays */
+.hero-art::before {
+  content: "";
+  position: absolute;
+  top: -20%;
+  left: 35%;
+  width: 45%;
+  height: 120%;
+  pointer-events: none;
+  z-index: 1;
+  opacity: .16;
+  background: linear-gradient(
+    105deg,
+    transparent 20%,
+    rgba(172, 244, 235, .35) 45%,
+    transparent 70%
+  );
+  filter: blur(18px);
+  transform: rotate(15deg);
+  animation: waterLight 9s ease-in-out infinite alternate;
+}
+
+@keyframes waterLight {
+  from {
+    transform: translateX(-35px) rotate(12deg);
+    opacity: .08;
+  }
+  to {
+    transform: translateX(35px) rotate(22deg);
+    opacity: .3;
+  }
+}
+
+/* Navigation */
 .topbar {
   background: linear-gradient(
     to bottom,
@@ -78,8 +177,11 @@ body {
 nav a,
 .nav-contact,
 .nav-resume {
-  transition: color .25s ease, background .25s ease,
-              border-color .25s ease, transform .25s ease;
+  transition:
+    color .25s ease,
+    background .25s ease,
+    border-color .25s ease,
+    transform .25s ease;
 }
 
 nav a:hover {
@@ -96,13 +198,15 @@ nav a:hover {
   letter-spacing: 2px;
 }
 
-/* Cards: softer corners and depth */
+/* Project cards */
 .project-card {
   border: 1px solid rgba(54, 133, 145, .16);
   border-radius: 16px;
   box-shadow: 0 8px 28px rgba(12, 60, 72, .045);
-  transition: transform .35s ease, box-shadow .35s ease,
-              border-color .35s ease;
+  transition:
+    transform .35s ease,
+    box-shadow .35s ease,
+    border-color .35s ease;
 }
 
 .project-card:hover {
@@ -128,7 +232,7 @@ nav a:hover {
   pointer-events: none;
 }
 
-/* Filter buttons */
+/* Project filter buttons */
 .filter-btn {
   border-color: #a9cfca;
   color: #356c75;
@@ -196,11 +300,17 @@ nav a:hover {
 }
 
 @keyframes dialogEnter {
-  from { opacity: 0; transform: translateY(18px) scale(.98); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 
-/* Scroll reveal enhancement */
+/* Scroll reveal */
 .reveal {
   transition:
     opacity .85s ease,
@@ -212,7 +322,7 @@ nav a:hover {
   transform: translateY(0);
 }
 
-/* Floating back-to-top button */
+/* Back-to-top button */
 .back-to-top {
   position: fixed;
   z-index: 80;
@@ -248,14 +358,14 @@ nav a:hover {
   transform: translateY(-4px);
 }
 
-/* Better keyboard accessibility */
+/* Keyboard accessibility */
 a:focus-visible,
 button:focus-visible {
   outline: 2px solid #39aaa9;
   outline-offset: 4px;
 }
 
-/* Mobile polish */
+/* Mobile layout */
 @media (max-width: 680px) {
   .hero {
     background:
@@ -281,9 +391,17 @@ button:focus-visible {
   .hero-art {
     overflow: hidden;
   }
+
+  .whale {
+    animation-duration: 8s;
+  }
+
+  .whale-tail {
+    animation-duration: 2.2s;
+  }
 }
 
-/* Respect reduced-motion preferences */
+/* Reduced motion accessibility */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -293,4 +411,12 @@ button:focus-visible {
     scroll-behavior: auto !important;
     transition-duration: .01ms !important;
   }
+
+  .whale,
+  .whale-tail,
+  .bubble,
+  .hero-art::before {
+    animation: none !important;
+  }
 }
+
